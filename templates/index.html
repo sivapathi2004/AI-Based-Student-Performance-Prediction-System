@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">SP</div>
+          <div>
+            <p class="brand-title">Student Performance AI</p>
+            <p class="brand-subtitle">Prediction and Support Portal</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="user-badge">Role: {{ session.get("role", "student") }}</span>
+          <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin</a>
+          <a class="nav-link" href="{{ url_for('teacher_dashboard') }}">Teacher</a>
+          <a class="nav-link" href="{{ url_for('student_dashboard') }}">Student</a>
+          <a class="nav-link" href="{{ url_for('upload_csv') }}">CSV</a>
+          <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">AI Student Analytics</p>
+          <h1>Student Performance Prediction</h1>
+          <p class="subtitle">
+            Enter academic signals to predict pass/fail, expected grade, and risk level.
+          </p>
+          <div class="chips">
+            <span>Real-time risk</span>
+            <span>Actionable tips</span>
+            <span>PDF report</span>
+          </div>
+        </div>
+        <div class="result-card">
+          <h2>Prediction</h2>
+          {% if prediction %}
+            <p class="result">{{ prediction }}</p>
+            <p class="meta">Expected grade: <strong>{{ grade }}</strong></p>
+            <p class="meta">Risk level: <strong>{{ risk }}</strong></p>
+            <p class="prob">
+              Pass probability: {{ (pass_probability * 100) | round(1) }}%
+            </p>
+            <a class="download" href="{{ url_for('download') }}">Download Suggestions</a>
+          {% else %}
+            <p class="placeholder">Submit the form to see results.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Input Student Data</h2>
+        <form method="post" class="grid">
+          <label>
+            Attendance (%)
+            <input type="number" name="attendance" min="0" max="100" step="1" required placeholder="e.g. 82" />
+          </label>
+          <label>
+            Internal Marks (0-50)
+            <input type="number" name="internal_marks" min="0" max="50" step="1" required placeholder="e.g. 36" />
+          </label>
+          <label>
+            Assignment Scores (0-50)
+            <input type="number" name="assignment_scores" min="0" max="50" step="1" required placeholder="e.g. 40" />
+          </label>
+          <label>
+            Study Hours / Week
+            <input type="number" name="study_hours" min="0" max="40" step="1" required placeholder="e.g. 12" />
+          </label>
+          <label>
+            Previous Semester Marks (0-100)
+            <input type="number" name="previous_semester_marks" min="0" max="100" step="1" required placeholder="e.g. 74" />
+          </label>
+          <button type="submit">Predict Performance</button>
+        </form>
+      </section>
+
+      {% if prediction %}
+      <section class="card">
+        <h2>Recommendations & Decision Support</h2>
+        <p class="decision">{{ recommendations.decision }}</p>
+        <ul class="recommendations">
+          {% for item in recommendations.suggestions %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <section class="card">
+        <h2>Model Insights</h2>
+        <div class="charts">
+          <figure>
+            <img src="{{ url_for('static', filename='plots/result_distribution.png') }}" alt="Result distribution chart" />
+            <figcaption>Result distribution</figcaption>
+          </figure>
+          <figure>
+            <img src="{{ url_for('static', filename='plots/feature_importance.png') }}" alt="Feature importance chart" />
+            <figcaption>XGBoost feature importance</figcaption>
+          </figure>
+          <figure>
+            <img src="{{ url_for('static', filename='plots/model_comparison.png') }}" alt="Model comparison chart" />
+            <figcaption>XGBoost vs Random Forest</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

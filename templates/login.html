@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="page auth-page">
+      <section class="auth-layout">
+        <div class="auth-brand">
+          <div class="brand-mark large">SP</div>
+          <h1>Student Performance AI</h1>
+          <p class="subtitle">
+            Login to access predictions, insights, and personalized recommendations.
+          </p>
+          <div class="chips">
+            <span>Secure access</span>
+            <span>PDF reports</span>
+            <span>Actionable tips</span>
+          </div>
+          <img
+            class="auth-illustration alt"
+            src="{{ url_for('static', filename='images/login_side_art.svg') }}"
+            alt="Academic dashboard illustration"
+          />
+        </div>
+        <div class="card login-card">
+          <h2>Student Login</h2>
+          <p class="subtitle">Use your credentials to access the predictor.</p>
+          <div class="role-tags">
+            <span>Admin</span>
+            <span>Teacher</span>
+            <span>Student</span>
+          </div>
+          <form method="post" class="login-form" autocomplete="off">
+            <label>
+              Role
+              <select name="role" required>
+                <option value="admin">Admin</option>
+                <option value="teacher">Teacher</option>
+                <option value="student">Student</option>
+              </select>
+            </label>
+            <label>
+              Username
+              <input type="text" name="username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" id="loginPassword" autocomplete="new-password" readonly required />
+            </label>
+            {% if error %}
+              <p class="error">{{ error }}</p>
+            {% endif %}
+            <button type="submit">Login</button>
+          </form>
+          <p class="helper">
+            New student?
+            <a href="{{ url_for('register') }}">Create an account</a>
+          </p>
+          <p class="helper">Use your assigned credentials to sign in.</p>
+          <script>
+            window.addEventListener("pageshow", () => {
+              const form = document.querySelector(".login-form");
+              if (!form) return;
+              form.username.value = "";
+              form.password.value = "";
+              form.username.removeAttribute("readonly");
+              form.password.removeAttribute("readonly");
+            });
+            document.addEventListener("DOMContentLoaded", () => {
+              const form = document.querySelector(".login-form");
+              if (!form) return;
+              form.username.value = "";
+              form.password.value = "";
+              form.username.addEventListener("focus", () => form.username.removeAttribute("readonly"));
+              form.password.addEventListener("focus", () => form.password.removeAttribute("readonly"));
+            });
+          </script>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

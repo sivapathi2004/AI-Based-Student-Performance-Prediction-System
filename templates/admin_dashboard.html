@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card admin-header">
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">User management, CSV uploads, and system overview.</p>
+    <img class="admin-illustration" src="{{ url_for('static', filename='images/admin_illustration.svg') }}" alt="Admin dashboard illustration" />
+    <div class="chips">
+      <span>Manage users</span>
+      <span>Upload CSV</span>
+      <span>System reports</span>
+    </div>
+    <div class="card-actions">
+      <a class="logout small" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    <div class="action-row">
+      <a class="download" href="{{ url_for('upload_csv') }}">Upload Student CSV</a>
+      <a class="download ghost" href="{{ url_for('admin_export_csv') }}">Export CSV</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Add / Edit Student</h2>
+    <form method="post" action="{{ url_for('admin_add_student') }}" class="grid admin-form" id="studentForm">
+      <label>
+        Roll No
+        <input type="number" name="roll_no" required id="formRollNo" />
+      </label>
+      <label>
+        Name
+        <input type="text" name="name" required id="formName" />
+      </label>
+      <label>
+        Attendance
+        <input type="number" name="attendance" step="0.1" required id="formAttendance" />
+      </label>
+      <label>
+        Assignments
+        <input type="number" name="assignments_score" step="0.1" required id="formAssignments" />
+      </label>
+      <label>
+        Unit Test
+        <input type="number" name="midterm_score" step="0.1" required id="formMidterm" />
+      </label>
+      <label>
+        Internal
+        <input type="number" name="internal_score" step="0.1" required id="formInternal" />
+      </label>
+      <label>
+        Study Hours
+        <input type="number" name="study_hours" step="0.1" required id="formStudyHours" />
+      </label>
+      <label>
+        Performance
+        <input type="text" name="performance" disabled value="Auto (Prediction)" />
+      </label>
+      <button type="submit">Save Student</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Reset Student Password</h2>
+    <form method="post" action="{{ url_for('admin_reset_password') }}" class="grid admin-form">
+      <label>
+        Username
+        <input type="text" name="username" placeholder="e.g. siva" required />
+      </label>
+      <label>
+        New Password
+        <input type="text" name="new_password" placeholder="e.g. siva101" required />
+      </label>
+      <button type="submit">Reset Password</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Uploaded Students</h2>
+    <div class="filter-bar">
+      <input id="studentSearch" type="text" placeholder="Search by name or roll no" />
+      <select id="performanceFilter">
+        <option value="">All Performance</option>
+        <option value="Excellent">Excellent</option>
+        <option value="Good">Good</option>
+        <option value="Average">Average</option>
+        <option value="Needs Improvement">Needs Improvement</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="studentsTable">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Attendance</th>
+            <th>Assignments</th>
+            <th>Unit Test</th>
+            <th>Internal</th>
+            <th>Study Hours</th>
+            <th>Performance</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr
+              data-performance="{{ s.performance }}"
+              data-roll="{{ s.roll_no }}"
+              data-name="{{ s.name }}"
+              data-attendance="{{ s.attendance }}"
+              data-assignments="{{ s.assignments_score }}"
+              data-midterm="{{ s.midterm_score }}"
+              data-internal="{{ s.internal_score }}"
+              data-study="{{ s.study_hours }}"
+            >
+              <td>{{ s.roll_no }}</td>
+              <td>{{ s.name }}</td>
+              <td>{{ s.attendance }}</td>
+              <td>{{ s.assignments_score }}</td>
+              <td>{{ s.midterm_score }}</td>
+              <td>{{ s.internal_score }}</td>
+              <td>{{ s.study_hours }}</td>
+              <td>
+                {% if s.performance %}
+                  <span class="badge badge-{{ s.performance | lower | replace(' ', '-') }}">
+                    {{ s.performance }}
+                  </span>
+                {% else %}
+                  <span class="badge badge-average">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="small-btn edit-btn">Edit</button>
+                  <form method="post" action="{{ url_for('admin_delete_student', roll_no=s.roll_no) }}">
+                    <button type="submit" class="small-btn danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="9">No students uploaded yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if credentials %}
+  <section class="card">
+    <h2>New Student Login Credentials</h2>
+    <p class="subtitle">Share these with students after CSV upload.</p>
+    <a class="download" href="mailto:?subject=Student%20Login%20Credentials&body=Please%20download%20the%20credentials%20CSV%20from%20the%20admin%20dashboard.">Email Students</a>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Username</th>
+            <th>Password</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in credentials %}
+            <tr>
+              <td>{{ c.roll_no }}</td>
+              <td>{{ c.username }}</td>
+              <td>{{ c.password }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card teacher-header">
+    <h1>Teacher Dashboard</h1>
+    <p class="subtitle">Class overview, risk indicators, and performance analytics.</p>
+    <img class="teacher-illustration" src="{{ url_for('static', filename='images/teacher_illustration.svg') }}" alt="Teacher dashboard illustration" />
+    <div class="chips">
+      <span>At-risk students</span>
+      <span>Performance trends</span>
+      <span>CSV export</span>
+    </div>
+    <div class="card-actions">
+      <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    <a class="download ghost" href="{{ url_for('teacher_export_csv') }}">Export CSV</a>
+  </section>
+
+  <section class="card">
+    <h2>Student List</h2>
+    <div class="filter-bar">
+      <input id="teacherSearch" type="text" placeholder="Search by name or roll no" />
+      <select id="teacherRiskFilter">
+        <option value="">All Performance</option>
+        <option value="Excellent">Excellent</option>
+        <option value="Good">Good</option>
+        <option value="Average">Average</option>
+        <option value="Needs Improvement">Needs Improvement</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="teacherTable">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Attendance</th>
+            <th>Assignments</th>
+            <th>Unit Test</th>
+            <th>Internal</th>
+            <th>Study Hours</th>
+            <th>Performance</th>
+            <th>Teacher Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr data-performance="{{ s.performance }}">
+              <td>{{ s.roll_no }}</td>
+              <td>{{ s.name }}</td>
+              <td>{{ s.attendance }}</td>
+              <td>{{ s.assignments_score }}</td>
+              <td>{{ s.midterm_score }}</td>
+              <td>{{ s.internal_score }}</td>
+              <td>{{ s.study_hours }}</td>
+              <td>
+                {% if s.performance %}
+                  <span class="badge badge-{{ s.performance | lower | replace(' ', '-') }}">
+                    {{ s.performance }}
+                  </span>
+                {% else %}
+                  <span class="badge badge-average">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('teacher_update_note', roll_no=s.roll_no) }}" class="note-form">
+                  <input type="text" name="teacher_note" placeholder="Add note..." />
+                  <button type="submit" class="ghost">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="10">No students uploaded yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Student Reflections</h2>
+    <div class="summary-grid">
+      <div class="summary-card completed-goals">
+        <p class="label">Completed Goals</p>
+        <p class="value">{{ completed_goals }}</p>
+      </div>
+      <div class="summary-card pending-goals">
+        <p class="label">Pending Goals</p>
+        <p class="value">{{ pending_goals }}</p>
+      </div>
+    </div>
+    {% if reflections %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Goal</th>
+              <th>Feedback</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reflections %}
+              <tr>
+                <td>{{ r.date_time }}</td>
+                <td>{{ r.roll_no }}</td>
+                <td>{{ r.name }}</td>
+                <td>{{ r.goal }}</td>
+                <td>{{ r.feedback }}</td>
+                <td class="status-cell">
+                  {% if r.status == "Completed" %}
+                    <span class="badge badge-completed">✔ Completed</span>
+                  {% else %}
+                    <span class="badge badge-average">Pending</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="subtitle">No reflections submitted yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Quick Alerts</h2>
+    <div class="alert-grid">
+      <div class="alert-card alert-risk">
+        <h3>High Risk Students</h3>
+        {% if high_risk_students %}
+          <ul class="alert-list">
+            {% for s in high_risk_students %}
+              <li>
+                <span class="alert-name">{{ s.roll_no }} - {{ s.name }}</span>
+                <span class="alert-badge danger">{{ s.performance }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="subtitle">No high-risk students.</p>
+        {% endif %}
+      </div>
+      <div class="alert-card alert-attendance">
+        <h3>Low Attendance (&lt; 75%)</h3>
+        {% if low_attendance_students %}
+          <ul class="alert-list">
+            {% for s in low_attendance_students %}
+              <li>
+                <span class="alert-name">{{ s.roll_no }} - {{ s.name }}</span>
+                <span class="alert-badge warn">{{ s.attendance }}%</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="subtitle">All students meet attendance criteria.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

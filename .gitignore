@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+models/
+reports/
+static/plots/
+data/student_data.csv

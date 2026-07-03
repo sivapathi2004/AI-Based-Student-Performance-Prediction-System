@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card student-hero student-header">
+    <h1>Student Dashboard</h1>
+    <p class="subtitle">Personal metrics, recommendations, and recent history.</p>
+    <img class="student-illustration" src="{{ url_for('static', filename='images/student_illustration.svg') }}" alt="Student dashboard illustration" />
+    <div class="chips">
+      <span>Personal insights</span>
+      <span>Risk tracking</span>
+      <span>PDF reports</span>
+    </div>
+    <div class="card-actions">
+      <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </section>
+
+  <section class="card student-profile">
+    <h2>Your Profile</h2>
+    {% if student %}
+      <div class="profile-grid">
+        <div>
+          <p class="label">Roll No</p>
+          <p class="value">{{ student.roll_no }}</p>
+        </div>
+        <div>
+          <p class="label">Name</p>
+          <p class="value">{{ student.name }}</p>
+        </div>
+        <div>
+          <p class="label">Attendance</p>
+          <p class="value">{{ student.attendance }}</p>
+        </div>
+        <div>
+          <p class="label">Assignments</p>
+          <p class="value">{{ student.assignments_score }}</p>
+        </div>
+        <div>
+          <p class="label">Unit Test</p>
+          <p class="value">{{ student.midterm_score }}</p>
+        </div>
+        <div>
+          <p class="label">Internal</p>
+          <p class="value">{{ student.internal_score }}</p>
+        </div>
+        <div>
+          <p class="label">Study Hours</p>
+          <p class="value">{{ student.study_hours }}</p>
+        </div>
+        <div>
+          <p class="label">Performance</p>
+          <p class="value">
+            {% if prediction %}
+              <span class="badge badge-{{ performance_label | lower | replace(' ', '-') }}">
+                {{ performance_label }}
+              </span>
+            {% else %}
+              <span class="badge badge-average">Pending</span>
+            {% endif %}
+          </p>
+        </div>
+        <div>
+          <p class="label">Teacher Note</p>
+          <p class="value">{{ student.teacher_note or "No note yet" }}</p>
+        </div>
+      </div>
+    {% else %}
+      <p class="subtitle">No student data found. Ask admin to upload your record.</p>
+    {% endif %}
+  </section>
+
+  {% if student %}
+  <section class="card student-predict">
+    <h2>Prediction & Recommendations</h2>
+    <form method="post" action="{{ url_for('student_dashboard') }}">
+      <input type="hidden" name="action" value="predict" />
+      <button type="submit">Run Prediction</button>
+    </form>
+    {% if prediction %}
+      <div class="result-block">
+        <p class="result">{{ prediction }}</p>
+        <p class="meta">Expected grade: <strong>{{ grade }}</strong></p>
+        <p class="meta">Risk level: <strong>{{ risk }}</strong></p>
+        <p class="prob">
+          Pass probability: {{ (pass_probability * 100) | round(1) }}%
+        </p>
+        <a class="download" href="{{ url_for('download') }}">Download PDF Report</a>
+        <p class="decision">{{ recommendations.decision }}</p>
+        <ul class="recommendations">
+          {% for item in recommendations.suggestions %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <p class="subtitle">Click “Run Prediction” to see results.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if prediction %}
+    <section class="card student-history">
+      <h2>Prediction History</h2>
+      <div class="chart-box">
+        <canvas id="historyChart"></canvas>
+      </div>
+      {% if history %}
+        <ul class="history">
+          {% for h in history %}
+            <li>
+              <span class="history-date">{{ h.date_time }}</span>
+              <span class="badge badge-{{ h.predicted_label | lower | replace(' ', '-') }}">
+                {{ h.predicted_label }}
+              </span>
+              {% if h.total_score %}
+                <span class="history-score">Total Score: {{ h.total_score | round(1) }}</span>
+              {% else %}
+                <span class="history-score">Total Score: -</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="subtitle">No predictions yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="card student-reflect">
+    <h2>Self Reflection</h2>
+    <form method="post" class="reflection-form">
+      <input type="hidden" name="action" value="reflect" />
+      <label>
+        Goal
+        <input type="text" name="goal" placeholder="e.g. Improve internal score to 25+" />
+      </label>
+      <label>
+        Feedback
+        <input type="text" name="feedback" placeholder="e.g. Need more practice on assignments" />
+      </label>
+      <button type="submit">Save Reflection</button>
+    </form>
+    <p class="subtitle">
+      Purpose: Helps you set clear goals and record learning challenges.
+      Teachers can review this to provide better support.
+    </p>
+
+    <h3 class="section-title">Your Saved Reflections</h3>
+    {% if reflections %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Goal</th>
+              <th>Feedback</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reflections %}
+              <tr>
+                <td>{{ r.date_time }}</td>
+                <td>{{ r.goal }}</td>
+                <td>{{ r.feedback }}</td>
+                <td class="status-cell">
+                  {% if r.status == "Completed" %}
+                    <span class="badge badge-completed">✔ Completed</span>
+                  {% else %}
+                    <span class="badge badge-{{ r.status | lower }}">{{ r.status }}</span>
+                  {% endif %}
+                </td>
+                <td class="action-cell">
+                  {% if r.status != "Completed" %}
+                    <form method="post" class="inline-form">
+                      <input type="hidden" name="action" value="complete_goal" />
+                      <input type="hidden" name="reflection_id" value="{{ r.id }}" />
+                      <button type="submit" class="ghost">Mark Completed</button>
+                    </form>
+                  {% else %}
+                    <span class="subtitle">Done</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="subtitle">No reflections yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% if history %}
+    <script>
+      const labels = {{ history | map(attribute='date_time') | list | tojson }};
+      const scores = {{ history | map(attribute='total_score') | list | tojson }};
+      const ctx = document.getElementById("historyChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Total Score",
+            data: scores,
+            borderColor: "#d95f02",
+            backgroundColor: "rgba(217, 95, 2, 0.12)",
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: "#d95f02",
+            pointBorderColor: "#fff"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: "#1f2937", titleColor: "#fff", bodyColor: "#fff" }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 60,
+              title: { display: true, text: "Score (0-60)" },
+              grid: { color: "rgba(15, 23, 42, 0.08)" }
+            },
+            x: { ticks: { maxRotation: 45, minRotation: 20 }, grid: { display: false } }
+          }
+        }
+      });
+    </script>
+  {% endif %}
+{% endblock %}

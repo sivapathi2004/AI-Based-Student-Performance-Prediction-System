@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="page auth-page">
+      <section class="auth-layout">
+        <div class="auth-brand">
+          <div class="brand-mark large">SP</div>
+          <h1>Start Your Student Profile</h1>
+          <p class="subtitle">
+            Create a student account to track predictions and receive guidance.
+          </p>
+          <div class="chips">
+            <span>Fast signup</span>
+            <span>Secure login</span>
+            <span>Insights ready</span>
+          </div>
+        </div>
+        <div class="card login-card">
+          <h2>Create Account</h2>
+          <p class="subtitle">Register to access the performance predictor.</p>
+          <div class="role-tags">
+            <span>Student</span>
+          </div>
+          <form method="post" class="login-form">
+            <label>
+              Username
+              <input type="text" name="username" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" required />
+            </label>
+            {% if error %}
+              <p class="error">{{ error }}</p>
+            {% endif %}
+            <button type="submit">Register</button>
+          </form>
+          <p class="helper">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

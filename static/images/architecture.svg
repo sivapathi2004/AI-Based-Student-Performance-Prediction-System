@@ -1,0 +1,63 @@
+<svg width="1200" height="700" viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #d95f02; stroke-width: 2; rx: 16; }
+      .title { font: 700 20px 'Arial', sans-serif; fill: #1f1d1a; }
+      .text { font: 500 16px 'Arial', sans-serif; fill: #3b3b3b; }
+      .small { font: 500 14px 'Arial', sans-serif; fill: #4b4b4b; }
+      .arrow { stroke: #0f766e; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
+      .bg { fill: #fff4e6; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="700" class="bg"/>
+
+  <!-- Users -->
+  <rect x="60" y="60" width="260" height="140" class="box"/>
+  <text x="90" y="100" class="title">Users</text>
+  <text x="90" y="130" class="text">Admin</text>
+  <text x="90" y="155" class="text">Teacher</text>
+  <text x="90" y="180" class="text">Student</text>
+
+  <!-- Web UI -->
+  <rect x="440" y="60" width="320" height="140" class="box"/>
+  <text x="470" y="100" class="title">Web UI (HTML/CSS)</text>
+  <text x="470" y="130" class="small">Login • Dashboards • Forms</text>
+  <text x="470" y="155" class="small">CSV Upload • PDF Download</text>
+
+  <!-- Flask Backend -->
+  <rect x="880" y="60" width="260" height="140" class="box"/>
+  <text x="910" y="100" class="title">Flask Backend</text>
+  <text x="910" y="130" class="small">Auth • Routes • Logic</text>
+  <text x="910" y="155" class="small">Recommendation Engine</text>
+
+  <!-- ML Model -->
+  <rect x="440" y="280" width="320" height="150" class="box"/>
+  <text x="470" y="320" class="title">ML Model</text>
+  <text x="470" y="350" class="small">XGBoost + Fallback Rules</text>
+  <text x="470" y="375" class="small">Prediction • Risk • Grade</text>
+
+  <!-- Database -->
+  <rect x="880" y="280" width="260" height="150" class="box"/>
+  <text x="910" y="320" class="title">SQLite Database</text>
+  <text x="910" y="350" class="small">Users • Students</text>
+  <text x="910" y="375" class="small">Prediction History</text>
+  <text x="910" y="400" class="small">Reflections</text>
+
+  <!-- Reports -->
+  <rect x="60" y="280" width="260" height="150" class="box"/>
+  <text x="90" y="320" class="title">Reports</text>
+  <text x="90" y="350" class="small">PDF Summary</text>
+  <text x="90" y="375" class="small">Performance & Risk</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M320 130 L440 130"/>
+  <path class="arrow" d="M760 130 L880 130"/>
+  <path class="arrow" d="M1020 200 L1020 280"/>
+  <path class="arrow" d="M760 330 L880 330"/>
+  <path class="arrow" d="M600 200 L600 280"/>
+  <path class="arrow" d="M440 330 L320 330"/>
+</svg>
